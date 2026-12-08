@@ -182,7 +182,7 @@ All tests run on every CI push (`go test -race -count=1 ./...`).
 - Round-trip verified for both modes across Go, TypeScript, and Python
 
 **Key rotation:**
-- Round-trip: encrypt with key A, rotate to key B, decrypt with key B — messages match original
+- Round-trip: encrypt with key A, rotate to key B, decrypt with key B: messages match original
 - Old key cannot decrypt after rotation (unless it was also listed as a new recipient)
 - Multi-recipient rotation: both new keys decrypt and yield identical messages
 - Non-encrypted MCAP input rejected with a clear error
