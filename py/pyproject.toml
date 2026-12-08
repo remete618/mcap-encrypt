@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcap-encrypt"
-version = "0.10.0"
+version = "0.10.1"
 description = "Chunk-level encryption for MCAP robotics data files"
 requires-python = ">=3.10"
 dependencies = [

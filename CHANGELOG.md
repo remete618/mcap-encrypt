@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-08
+
+### Security
+- `golang.org/x/crypto` 0.52.0 -> 0.60.0 and `golang.org/x/net` 0.54.0 -> 0.63.0. None of the 12 advisories against the old versions were reachable from this code; `govulncheck -show verbose` now reports 0 at any level.
+
+### Fixed
+- Release binaries are now built with `-trimpath` and a commit-time `mod_timestamp`, so they match the reproducible-build recipe in `docs/reproducible-builds.md`. The `v0.10.0` binaries embedded build-host paths and do not match a fresh build.
+- Release pipeline: GoReleaser 2.15.4 and `pypi-publish` v1.14.3. The `v0.10.0` tag push published nothing to npm, PyPI or Homebrew.
+
 ## [0.10.0] - 2026-12-08
 
 ### Security

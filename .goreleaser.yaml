@@ -14,6 +14,9 @@ builds:
     binary: mcap-encrypt
     env:
       - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    mod_timestamp: "{{ .CommitTimestamp }}"
     goos:
       - linux
       - darwin
