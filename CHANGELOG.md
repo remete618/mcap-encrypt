@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
 ### Security
 - Go toolchain 1.26.9 -> 1.26.11 (GO-2026-6859 net/http, GO-2026-6809 crypto/x509), `klauspost/compress` 1.16.7 -> 1.20.5 (GO-2026-6865), `gorilla/websocket` to the post-1.5.3 commit that fixes GO-2026-6278. `govulncheck` reports 0 reachable vulnerabilities.
 - TypeScript dev dependencies: `vitest` 4.1.12 and `ws` 8.23.1 clear the open `npm audit` advisories.
