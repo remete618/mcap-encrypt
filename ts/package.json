@@ -46,7 +46,7 @@
     "fzstd": "^0.1.1"
   },
   "devDependencies": {
-    "@types/node": "^25.8.0",
+    "@types/node": "^26.6.11",
     "@vitest/browser": "^4.1.12",
     "@vitest/browser-playwright": "^4.1.12",
     "playwright": "^1.65.2",
