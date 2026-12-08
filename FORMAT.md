@@ -25,16 +25,16 @@ see only schemas, channels, and the key attachments in plaintext.
 ```
 <magic>                              8 bytes  89 4D 43 41 50 30 0D 0A
 <Header record>                      opcode 0x01
-<Schema records>                     opcode 0x03  — one per channel schema
-<Channel records>                    opcode 0x04  — one per topic
-<WrappedKey Attachment records>      opcode 0x09  — one per recipient
-<EncryptedChunk records>             opcode 0x81  — one per original chunk
-<EncryptedAttachment records>        opcode 0x82  — one per user attachment (interleaved with chunks)
-<EncryptedMetadata records>          opcode 0x83  — one per Metadata record (only when metadata mode != plaintext)
-<Manifest Attachment record>         opcode 0x09  — exactly one (position depends on write mode; see below)
+<Schema records>                     opcode 0x03  one per channel schema
+<Channel records>                    opcode 0x04  one per topic
+<WrappedKey Attachment records>      opcode 0x09  one per recipient
+<EncryptedChunk records>             opcode 0x81  one per original chunk
+<EncryptedAttachment records>        opcode 0x82  one per user attachment (interleaved with chunks)
+<EncryptedMetadata records>          opcode 0x83  one per Metadata record (only when metadata mode != plaintext)
+<Manifest Attachment record>         opcode 0x09  exactly one (position depends on write mode; see below)
 <DataEnd record>                     opcode 0x0F
-<Summary section>                    — schemas, channels, Statistics, ChunkIndex records
-<Footer record>                      opcode 0x02  — summary_start points to summary section
+<Summary section>                    schemas, channels, Statistics, ChunkIndex records
+<Footer record>                      opcode 0x02  summary_start points to summary section
 <magic>                              8 bytes
 ```
 
@@ -43,8 +43,8 @@ so a decoder can stream-decrypt in a single pass.
 
 **Manifest attachment position** depends on the write mode:
 
-- **Standard (two-pass) mode** — `Encrypt` / `EncryptMulti`: the manifest attachment appears before the first `EncryptedChunk`. The chunk count and HMAC are patched in-place after all chunks are written using `WriteAt` on the seekable output file.
-- **Streaming mode** — `EncryptStream` / `EncryptStreamWithOptions`: the manifest attachment appears after `DataEnd` (but before the summary section). The real chunk count and HMAC are known only after the full input is consumed, so no patch-back is needed.
+- **Standard (two-pass) mode** (`Encrypt` / `EncryptMulti`): the manifest attachment appears before the first `EncryptedChunk`. The chunk count and HMAC are patched in-place after all chunks are written using `WriteAt` on the seekable output file.
+- **Streaming mode** (`EncryptStream` / `EncryptStreamWithOptions`): the manifest attachment appears after `DataEnd` (but before the summary section). The real chunk count and HMAC are known only after the full input is consumed, so no patch-back is needed.
 
 Decoders scan records until `opcodeFooter` and are not stopped by `DataEnd`, so both positions are found correctly without any changes to the decoder.
 
@@ -140,7 +140,7 @@ Two sub-modes are controlled by the `flags` byte:
 | Field | Type | Description |
 |---|---|---|
 | `flags` | `uint8` | `0x00` = encrypt map only; `0x01` = encrypt everything |
-| `name` | `string` | Record name — plaintext when `flags=0x00`, empty string (`\x00\x00\x00\x00`) when `flags=0x01` |
+| `name` | `string` | Record name: plaintext when `flags=0x00`, empty string (`\x00\x00\x00\x00`) when `flags=0x01` |
 | `nonce` | `bytes` | 24-byte XChaCha20 nonce (4-byte LE length prefix + 24 bytes) |
 | `encrypted_data` | `bytes` | Ciphertext including the 16-byte Poly1305 authentication tag (4-byte LE length prefix + N bytes) |
 
@@ -202,10 +202,10 @@ The 32-byte symmetric key is encrypted with RSA-OAEP-SHA-256.
 The symmetric key is wrapped using ephemeral X25519 ECDH + HKDF-SHA-256 + XChaCha20-Poly1305:
 
 1. Generate ephemeral X25519 key pair `(ephem_priv, ephem_pub)`.
-2. `shared = X25519(ephem_priv, recipient_pub)` — 32 bytes.
+2. `shared = X25519(ephem_priv, recipient_pub)` (32 bytes).
 3. `kek = HKDF-SHA-256(IKM=shared, salt=nil, info="mcap-encrypt x25519 v1", L=32)`.
-4. `ciphertext = XChaCha20-Poly1305(key=kek, nonce=random_24_bytes).Seal(sym_key)` — 48 bytes.
-5. `wrapped_key = ephem_pub(32) || nonce(24) || ciphertext(48)` — 104 bytes total.
+4. `ciphertext = XChaCha20-Poly1305(key=kek, nonce=random_24_bytes).Seal(sym_key)` (48 bytes).
+5. `wrapped_key = ephem_pub(32) || nonce(24) || ciphertext(48)` (104 bytes total).
 
 ---
 
@@ -291,10 +291,10 @@ Each file pins one cryptographic operation in the format:
 
 Each vector entry contains:
 
-- `description` — what the vector covers
-- `inputs` — every input field as hex (or as a literal value for non-bytes)
-- `output` — expected output as hex
-- `notes` — algorithm parameters that aren't bytes (HKDF `info` string, AAD
+- `description`: what the vector covers
+- `inputs`: every input field as hex (or as a literal value for non-bytes)
+- `output`: expected output as hex
+- `notes`: algorithm parameters that aren't bytes (HKDF `info` string, AAD
   field-order layout, tag size, etc.) so a third-party implementor never has to
   read Go source to use the vector
 
