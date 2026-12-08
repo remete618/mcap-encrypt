@@ -33,6 +33,9 @@ jobs:
           cache: "npm"
           cache-dependency-path: ts/package-lock.json
 
+      - name: npm 11.5.1+ for trusted publishing (OIDC)
+        run: npm install -g npm@^11.5.1
+
       - name: Install
         run: cd ts && npm ci
 
@@ -47,5 +50,3 @@ jobs:
 
       - name: Publish
         run: cd ts && npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
