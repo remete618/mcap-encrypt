@@ -2,6 +2,7 @@ package mcapencrypt_test
 
 import (
 	"errors"
+	"fmt"
 	"path/filepath"
 	"runtime"
 	"sync"
@@ -35,7 +36,7 @@ func TestZstdPoolConcurrency(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			decPath := filepath.Join(dir, "dec-"+string(rune('A'+i))+".mcap")
+			decPath := filepath.Join(dir, fmt.Sprintf("dec-%d.mcap", i))
 			if err := mcapencrypt.Decrypt(encPath, decPath, keyBase+".priv.pem"); err != nil {
 				errs[i] = err
 				return
