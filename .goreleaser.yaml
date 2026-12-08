@@ -14,6 +14,9 @@ builds:
     binary: mcap-encrypt
     env:
       - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    mod_timestamp: "{{ .CommitTimestamp }}"
     goos:
       - linux
       - darwin
@@ -65,7 +68,9 @@ brews:
     repository:
       owner: remete618
       name: homebrew-mcap-encrypt
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+      git:
+        url: "git@github.com:remete618/homebrew-mcap-encrypt.git"
+        private_key: "{{ .Env.HOMEBREW_TAP_DEPLOY_KEY }}"
     directory: Formula
     commit_author:
       name: remete618
