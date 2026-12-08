@@ -56,14 +56,14 @@ For a plain-English summary for security buyers, see [Security limitations](docs
 
 ### Foxglove Studio bridge
 
-`mcap-encrypt bridge` is built into this project. No separate install, no extra dependency. It works the same way as `foxglove-bridge` for ROS 2 -- start it, connect Studio, done.
+`mcap-encrypt bridge` is built into this project. No separate install, no extra dependency. It works the same way as `foxglove-bridge` for ROS 2: start it, connect Studio, done.
 
 ```bash
 mcap-encrypt bridge --key mykey.priv.pem recording.mcap
 # listening: ws://localhost:8765
 ```
 
-Open Foxglove Studio, add a Foxglove WebSocket connection, enter `ws://localhost:8765`. Camera feeds, lidar, plots, timeline scrubbing -- everything works. The decrypted data stays in RAM on your machine. No persistent decrypted file is written to disk. Nothing reaches Foxglove's servers.
+Open Foxglove Studio, add a Foxglove WebSocket connection, enter `ws://localhost:8765`. Camera feeds, lidar, plots, timeline scrubbing, everything works. The decrypted data stays in RAM on your machine. No persistent decrypted file is written to disk. Nothing reaches Foxglove's servers.
 
 | | `foxglove-bridge` | `mcap-encrypt bridge` |
 |---|---|---|

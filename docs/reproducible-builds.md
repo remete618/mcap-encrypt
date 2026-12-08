@@ -31,7 +31,7 @@ The example below reproduces the `linux/amd64` binary for tag `vX.Y.Z`.
 Replace the tag and target as needed.
 
 ```bash
-TAG="v0.9.0"                       # the release you want to verify
+TAG="v0.10.0"                       # the release you want to verify
 VERSION="${TAG#v}"                 # GoReleaser strips the leading "v"
 GOOS="linux"
 GOARCH="amd64"
@@ -68,7 +68,7 @@ hashes for every shipped archive (`checksums.txt.sig` and `checksums.txt.pem`
 sit alongside it).
 
 ```bash
-TAG="v0.9.0"
+TAG="v0.10.0"
 VERSION="${TAG#v}"
 ASSET="mcap-encrypt_${VERSION}_linux_amd64.tar.gz"
 

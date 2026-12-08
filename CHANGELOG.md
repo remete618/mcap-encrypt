@@ -4,9 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
+### Security
+- Go toolchain 1.26.9 -> 1.26.11 (GO-2026-6859 net/http, GO-2026-6809 crypto/x509), `klauspost/compress` 1.16.7 -> 1.20.5 (GO-2026-6865), `gorilla/websocket` to the post-1.5.3 commit that fixes GO-2026-6278. `govulncheck` reports 0 reachable vulnerabilities.
+- TypeScript dev dependencies: `vitest` 4.1.12 and `ws` 8.23.1 clear the open `npm audit` advisories.
+
 ### Added
 - **Optional metadata encryption (format v6)**: `Metadata` records can now be encrypted with three modes: `plaintext` (default, pass-through), `encrypt` (map encrypted, name visible in the file), and `encrypt-all` (both name and map encrypted). Encrypted records use opcode `0x83` (`EncryptedMetadata`). AAD for `encrypt` mode binds `file_id + name`, preventing cross-record substitution; AAD for `encrypt-all` binds `file_id` only. Standard MCAP readers skip opcode `0x83` gracefully. Go: `EncryptOptions.MetadataMode`; TypeScript: `EncryptMcapOptions.metadataMode`; Python: `encrypt_mcap(..., metadata=...)`. CLI: `mcap-encrypt encrypt --metadata encrypt|encrypt-all`. Wire format backward-compatible: existing files produced without the flag are unchanged.
-- **`inspect` command (Go and TypeScript)**: `InspectFile`/`Inspect` (Go) and `inspectMcap` (TypeScript) return file metadata — `IsEncrypted`, format version, `FileID`, chunk count, compression, and per-recipient `KeyID`+`KEKAlg` — without decrypting any chunk data. No private key required. CLI: `mcap-encrypt inspect <input.mcap>`. 4 Go tests, 4 TypeScript tests.
+- **`inspect` command (Go and TypeScript)**: `InspectFile`/`Inspect` (Go) and `inspectMcap` (TypeScript) return file metadata (`IsEncrypted`, format version, `FileID`, chunk count, compression, and per-recipient `KeyID`+`KEKAlg`) without decrypting any chunk data. No private key required. CLI: `mcap-encrypt inspect <input.mcap>`. 4 Go tests, 4 TypeScript tests.
 - **Performance benchmarks in README**: `## Performance` section with throughput table (Small/Medium/Large) measured on Apple M3, covering encrypt and decrypt. Reproduce with `go test ./pkg/mcapencrypt/ -bench='BenchmarkEncrypt|BenchmarkDecrypt' -benchtime=5s`.
 - **Streaming encrypt API (Go)**: `EncryptStream(r io.Reader, w io.Writer, pubKeyPems []string, ...)` accepts arbitrary `io.Reader`/`io.Writer` pairs. Input is buffered to a temp file (two-pass encrypt requires seekable input); public-key PEM strings are passed directly without file I/O. `ParsePublicKeyPEM(string) (any, error)` added for in-memory key parsing. 5 new unit tests (round-trip, multi-recipient, wrong-key rejection, re-encrypt guard, empty-key guard).
 - **Python library** (`py/`): `encrypt_mcap`, `decrypt_mcap`, `iterate_messages`, `inspect_mcap`, `rotate_mcap_keys`, `generate_key_pair`, `generate_x25519_key_pair`. XChaCha20-Poly1305 backed by pynacl (libsodium) for `cryptography>=42` compatibility. 4 test modules: roundtrip, inspect, rotate, interop. All 37 Python tests pass (4 interop tests skipped when Go binary absent); 4 interop tests verify Go-encrypts/Python-decrypts and Python-encrypts/Go-decrypts for both RSA and X25519.
