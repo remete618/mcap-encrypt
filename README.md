@@ -120,7 +120,11 @@ For Foxglove-blessed test data, the [`foxglove/mcap` conformance suite](https://
 
 ```bash
 go install github.com/remete618/mcap-encrypt/cmd/mcap-encrypt@latest
+# or, on macOS and Linux:
+brew install remete618/mcap-encrypt/mcap-encrypt
 ```
+
+Prebuilt binaries for Linux, macOS and Windows are on the [releases page](https://github.com/remete618/mcap-encrypt/releases), with signed checksums and build provenance. Release binaries are reproducible; see [docs/reproducible-builds.md](docs/reproducible-builds.md).
 
 **Go library**
 
@@ -140,10 +144,8 @@ Requires Node.js 20.19+. Works in modern browsers without polyfills.
 
 **Python**
 
-The package is not on PyPI yet. Install straight from the repository:
-
 ```bash
-pip install "mcap-encrypt @ git+https://github.com/remete618/mcap-encrypt#subdirectory=py"
+pip install mcap-encrypt
 ```
 
 Requires Python 3.10+.
@@ -401,6 +403,8 @@ Decrypt is slower because it decompresses and rebuilds a fully-indexed MCAP from
 | `EncryptStream` spools input to a temp file (two passes); peak RAM is O(1 chunk) but disk usage is proportional to input size | Use file-based `Encrypt`/`EncryptMulti` if temp disk overhead is not acceptable |
 | Bridge (default mode) loads the decrypted file into memory; the bridge hard-rejects input files larger than 5 GiB | Pass `--streaming` to decrypt chunks on demand (lower RAM, bounded by an in-process LRU cache), or use `decrypt` to write a plaintext MCAP and open it in Foxglove Studio directly |
 | TypeScript: in-memory only; no LZ4 source support | Use the Go CLI for large files or LZ4 sources |
+| Known bug (v0.10.1): TypeScript `encryptMcap` drops Schema and Channel records stored inside chunks, the layout most MCAP writers produce. The Go CLI then rejects the file with `unrecognized channel`. | Encrypt with the Go CLI or the Python library; both handle this layout |
+| Known bug (v0.10.1): the summary section of encrypted files writes Statistics with opcode `0x0A` (AttachmentIndex in the MCAP spec) instead of `0x0B`, so spec-compliant readers that parse the summary can fail on encrypted files | Decrypt with any of the three libraries; decrypted output from Go and Python is spec-clean |
 
 ---
 
